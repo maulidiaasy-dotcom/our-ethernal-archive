@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kiki &amp; Lidia — Ruang Kita</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#09070a',
+            velvet: '#140f17',
+            plum: '#1f1524',
+            blush: '#f4a7c0',
+            rose: '#d96b94',
+            rosegold: '#e8b4a2',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg: #09070a;
+      --surface: #140f17;
+      --accent: #f4a7c0;
+      --rose: #d96b94;
+      --gold: #e8b4a2;
+    }
+    body {
+      background-color: var(--bg);
+      color: #f7eef2;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    .ambient-bg {
+      background:
+        radial-gradient(circle at 15% 12%, rgba(217, 107, 148, 0.16), transparent 42%),
+        radial-gradient(circle at 85% 22%, rgba(232, 180, 162, 0.11), transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(244, 167, 192, 0.10), transparent 50%),
+        #09070a;
+    }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(28, 19, 33, 0.78), rgba(14, 10, 17, 0.88));
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(244, 167, 192, 0.16);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .glass-card:hover {
+      border-color: rgba(244, 167, 192, 0.34);
+    }
+    .text-gradient-pink {
+      background: linear-gradient(120deg, #ffffff 0%, #f7bfd2 48%, #e8b4a2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .btn-pink {
+      background: linear-gradient(135deg, #e57ba3 0%, #c85582 100%);
+      color: #fff;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+      box-shadow: 0 10px 28px rgba(217, 107, 148, 0.28);
+    }
+    .btn-pink:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+      box-shadow: 0 14px 34px rgba(217, 107, 148, 0.42);
+    }
+    @keyframes floatHeart {
+      0% {
+        transform: translate(-50%, -50%) scale(0.35) rotate(-8deg);
+        opacity: 0;
+      }
+      18% {
+        opacity: 0.95;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--drift, 0px)), -190px) scale(1.25) rotate(var(--rot, 16deg));
+        opacity: 0;
+      }
+    }
+    .floating-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      animation: floatHeart var(--dur, 2.8s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      filter: drop-shadow(0 0 10px rgba(244, 167, 192, 0.55));
+    }
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .vinyl-spin {
+      animation: spinVinyl 7s linear infinite;
+    }
+    .vinyl-paused {
+      animation-play-state: paused;
+    }
+    .wax-seal {
+      background: radial-gradient(circle at 32% 30%, #f08cb1, #a83260 68%, #6d183a 100%);
+      box-shadow: inset 0 2px 6px rgba(255,255,255,0.35), 0 10px 24px rgba(168, 50, 96, 0.45);
+    }
+    .admin-only {
+      display: none;
+    }
+    body.is-admin .admin-only {
+      display: inline-flex;
+    }
+    body.is-admin .admin-block {
+      display: block;
+    }
+    .admin-block {
+      display: none;
+    }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #09070a; }
+    ::-webkit-scrollbar-thumb { background: rgba(244, 167, 192, 0.25); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(244, 167, 192, 0.45); }
+  </style>
+</head>
+<body class="ambient-bg min-h-screen selection:bg-rose/40 selection:text-white">
+
+  <!-- Ambient Heart Canvas -->
+  <div id="heart-layer" class="fixed inset-0 pointer-events-none z-40 overflow-hidden"></div>
+
+  <!-- Navigation -->
+  <header class="sticky top-0 z-50 backdrop-blur-xl bg-obsidian/75 border-b border-blush/15">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="#beranda" class="flex items-center gap-2.5 group">
+        <span class="w-8 h-8 rounded-full bg-blush/15 border border-blush/40 flex items-center justify-center text-blush group-hover:scale-105 transition">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        </span>
+        <span class="font-serif text-xl sm:text-2xl tracking-wide text-white">Kiki <span class="text-blush italic">&amp;</span> Lidia</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-xs uppercase tracking-[0.2em] text-pink-100/75">
+        <a href="#galeri" class="hover:text-blush transition">Foto</a>
+        <a href="#musik" class="hover:text-blush transition">Album</a>
+        <a href="#surat" class="hover:text-blush transition">Surat Cinta</a>
+        <a href="#jejak" class="hover:text-blush transition">Jejak</a>
+        <a href="#impian" class="hover:text-blush transition">Impian</a>
+        <a href="#kapsul" class="hover:text-blush transition">Kapsul</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="burst-heart-btn" title="Tebar Hati" class="px-3 py-1.5 rounded-full border border-blush/30 bg-plum/60 text-blush text-xs hover:bg-blush/15 transition flex items-center gap-1.5">
+          <span>♥</span>
+          <span class="hidden sm:inline">Tebar</span>
+        </button>
+
+        <button id="admin-toggle-btn" class="px-3.5 py-1.5 rounded-full border border-rosegold/40 bg-velvet text-rosegold text-xs font-medium hover:bg-rosegold/15 transition flex items-center gap-1.5">
+          <svg id="lock-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+          <span id="admin-btn-label">Masuk</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Admin Status Bar -->
+  <div id="admin-banner" class="admin-block bg-gradient-to-r from-rose/25 via-plum to-rosegold/25 border-b border-blush/30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 text-pink-100">
+        <span class="w-2 h-2 rounded-full bg-blush animate-pulse"></span>
+        <span>Mode Penyunting aktif — setiap perubahan tersimpan di peramban ini.</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="export-data-btn" class="px-3 py-1 rounded-full bg-obsidian/70 border border-blush/30 text-blush hover:bg-obsidian transition">Ekspor JSON</button>
+        <label class="px-3 py-1 rounded-full bg-obsidian/70 border border-blush/30 text-blush hover:bg-obsidian transition cursor-pointer">
+          Impor JSON
+          <input id="import-data-input" type="file" accept="application/json" class="hidden" />
+        </label>
+        <button id="reset-data-btn" class="px-3 py-1 rounded-full bg-obsidian/70 border border-white/15 text-pink-200/70 hover:text-white transition">Pulihkan Awal</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6">
+
+    <!-- Hero Section -->
+    <section id="beranda" class="pt-14 pb-20 sm:pt-20 sm:pb-28 text-center relative">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-blush/25 bg-velvet/80 text-[11px] uppercase tracking-[0.28em] text-blush/90 mb-6">
+        <span>Catatan Malam &amp; Cahaya Merah Muda</span>
+      </div>
+
+      <h1 class="font-serif text-5xl sm:text-7xl md:text-8xl font-normal tracking-tight leading-[1.02] text-gradient-pink">
+        Kiki <span class="italic text-blush font-light">&amp;</span> Lidia
+      </h1>
+
+      <p id="hero-quote" class="mt-6 max-w-2xl mx-auto font-serif italic text-xl sm:text-2xl text-pink-100/85 leading-relaxed">
+        “Di antara bising kota yang tak pernah tidur, namamu selalu menjadi jeda paling teduh yang ingin kupeluk lama.”
+      </p>
+
+      <div class="mt-5 admin-only justify-center">
+        <button onclick="openEditHeroModal()" class="px-4 py-1.5 rounded-full bg-plum border border-blush/40 text-blush text-xs hover:bg-blush/15 transition">
+          Sunting Kutipan &amp; Tanggal
+        </button>
+      </div>
+
+      <!-- Counter -->
+      <div class="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-3xl mx-auto">
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div id="days-count" class="font-serif text-3xl sm:text-4xl text-blush">0</div>
+          <div class="text-[11px] uppercase tracking-[0.2em] text-pink-100/60 mt-1">Hari Bersama</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div id="hours-count" class="font-serif text-3xl sm:text-4xl text-rosegold">00</div>
+          <div class="text-[11px] uppercase tracking-[0.2em] text-pink-100/60 mt-1">Jam</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div id="minutes-count" class="font-serif text-3xl sm:text-4xl text-blush">00</div>
+          <div class="text-[11px] uppercase tracking-[0.2em] text-pink-100/60 mt-1">Menit</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div id="seconds-count" class="font-serif text-3xl sm:text-4xl text-rosegold">00</div>
+          <div class="text-[11px] uppercase tracking-[0.2em] text-pink-100/60 mt-1">Detik</div>
+        </div>
+      </div>
+
+      <div class="mt-9 flex flex-wrap items-center justify-center gap-3.5">
+        <a href="#surat" class="btn-pink px-6 py-3 rounded-full text-sm font-medium tracking-wide">Buka Surat Cinta</a>
+        <a href="#musik" class="px-6 py-3 rounded-full border border-blush/35 bg-velvet/70 text-pink-100 text-sm hover:border-blush transition">Putar Album Kita</a>
+      </div>
+    </section>
+
+    <!-- Galeri Foto -->
+    <section id="galeri" class="py-16 border-t border-blush/10">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.28em] text-blush/80">Arsip Visual</p>
+          <h2 class="font-serif text-3xl sm:text-5xl text-white mt-1">Potret yang Menolak Lupa</h2>
+        </div>
+        <button onclick="openPhotoModal()" class="admin-only btn-pink px-4 py-2 rounded-full text-xs font-medium">
+          + Tambah Foto
+        </button>
+      </div>
+
+      <div id="photo-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- Album Musik Favorit Kiki & Lidia -->
+    <section id="musik" class="py-16 border-t border-blush/10">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.28em] text-rosegold">Senandung Dua Kepala</p>
+          <h2 class="font-serif text-3xl sm:text-5xl text-white mt-1">Album Musik Favorit Kiki &amp; Lidia</h2>
+        </div>
+        <button onclick="openSongModal()" class="admin-only btn-pink px-4 py-2 rounded-full text-xs font-medium">
+          + Tambah Lagu
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Vinyl Player -->
+        <div class="lg:col-span-5 glass-card rounded-3xl p-6 sm:p-7 text-center">
+          <div class="relative w-48 h-48 mx-auto mb-6 flex items-center justify-center">
+            <div id="vinyl-disc" class="w-full h-full rounded-full vinyl-spin vinyl-paused relative flex items-center justify-center border border-blush/30"
+                 style="background: repeating-radial-gradient(circle, #120d16 0px, #120d16 3px, #24172b 4px, #120d16 6px);">
+              <div class="w-20 h-20 rounded-full bg-gradient-to-br from-rose via-blush to-rosegold p-1 flex items-center justify-center">
+                <div class="w-full h-full rounded-full bg-obsidian flex flex-col items-center justify-center text-[10px] tracking-widest text-blush uppercase">
+                  <span>K &amp; L</span>
+                  <span class="text-[8px] text-pink-200/70">45 RPM</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="now-playing-title" class="font-serif text-2xl text-white">Pilih Lagu Favorit</div>
+          <div id="now-playing-artist" class="text-xs uppercase tracking-[0.2em] text-blush/85 mt-1">—</div>
+          <p id="now-playing-note" class="mt-3 font-serif italic text-base text-pink-100/75"></p>
+
+          <!-- Progress -->
+          <div class="mt-5">
+            <input id="audio-progress" type="range" min="0" max="100" value="0" class="w-full accent-rose cursor-pointer" />
+            <div class="flex justify-between text-[11px] text-pink-100/55 mt-1">
+              <span id="audio-current">0:00</span>
+              <span id="audio-duration">Ambient</span>
+            </div>
+          </div>
+
+          <!-- Controls -->
+          <div class="mt-5 flex items-center justify-center gap-3">
+            <button id="prev-track-btn" class="w-10 h-10 rounded-full border border-blush/30 text-blush hover:bg-blush/15 transition">⏮</button>
+            <button id="play-track-btn" class="btn-pink w-14 h-14 rounded-full flex items-center justify-center text-lg font-semibold">▶</button>
+            <button id="next-track-btn" class="w-10 h-10 rounded-full border border-blush/30 text-blush hover:bg-blush/15 transition">⏭</button>
+          </div>
+
+          <p class="mt-4 text-[11px] text-pink-100/50">
+            Mendukung tautan audio MP3/WAV langsung atau melodi lembut bawaan bila lagu belum memakai berkas audio.
+          </p>
+          <audio id="audio-element" preload="metadata"></audio>
+        </div>
+
+        <!-- Tracklist -->
+        <div class="lg:col-span-7 glass-card rounded-3xl p-4 sm:p-6">
+          <div class="flex items-center justify-between px-2 pb-3 border-b border-blush/15 text-xs uppercase tracking-[0.2em] text-pink-100/55">
+            <span>Daftar Putar</span>
+            <span id="playlist-count">0 Lagu</span>
+          </div>
+          <div id="playlist-container" class="divide-y divide-blush/10 mt-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Surat Cinta -->
+    <section id="surat" class="py-16 border-t border-blush/10">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.28em] text-blush/80">Amplop di Ujung Senja</p>
+          <h2 class="font-serif text-3xl sm:text-5xl text-white mt-1">Surat Cinta</h2>
+        </div>
+        <button onclick="openLetterModal()" class="admin-only btn-pink px-4 py-2 rounded-full text-xs font-medium">
+          + Tulis Surat Baru
+        </button>
+      </div>
+
+      <div id="letters-container" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+    </section>
+
+    <!-- Jejak Waktu -->
+    <section id="jejak" class="py-16 border-t border-blush/10">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.28em] text-rosegold">Kronik Rasa</p>
+          <h2 class="font-serif text-3xl sm:text-5xl text-white mt-1">Jejak Waktu</h2>
+        </div>
+        <button onclick="openTimelineModal()" class="admin-only btn-pink px-4 py-2 rounded-full text-xs font-medium">
+          + Tambah Momen
+        </button>
+      </div>
+
+      <div id="timeline-container" class="space-y-4 border-l border-blush/30 ml-3 pl-6 sm:ml-4 sm:pl-8"></div>
+    </section>
+
+    <!-- Daftar Impian -->
+    <section id="impian" class="py-16 border-t border-blush/10">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.28em] text-blush/80">Peta Masa Depan</p>
+          <h2 class="font-serif text-3xl sm:text-5xl text-white mt-1">Impian yang Ingin Kita Wujudkan</h2>
+        </div>
+        <button onclick="openDreamModal()" class="admin-only btn-pink px-4 py-2 rounded-full text-xs font-medium">
+          + Tambah Impian
+        </button>
+      </div>
+
+      <div id="dreams-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- Kapsul Waktu -->
+    <section id="kapsul" class="py-16 border-t border-blush/10 pb-24">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.28em] text-rosegold">Pesan untuk Esok</p>
+          <h2 class="font-serif text-3xl sm:text-5xl text-white mt-1">Kapsul Waktu</h2>
+        </div>
+        <button onclick="openCapsuleModal()" class="admin-only btn-pink px-4 py-2 rounded-full text-xs font-medium">
+          + Simpan Kapsul
+        </button>
+      </div>
+
+      <div id="capsules-container" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-blush/15 py-10 text-center text-xs text-pink-100/55">
+    <p class="font-serif italic text-lg text-blush/90">Kiki &amp; Lidia</p>
+    <p class="mt-1">Dirangkai dengan aksara, nada pelan, dan warna merah muda di atas gelap yang menenangkan.</p>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox-modal" class="fixed inset-0 z-50 hidden bg-obsidian/90 backdrop-blur-md items-center justify-center p-4" onclick="closeLightbox(event)">
+    <div class="max-w-3xl w-full glass-card rounded-3xl overflow-hidden" onclick="event.stopPropagation()">
+      <img id="lightbox-img" src="" alt="" class="w-full max-h-[70vh] object-cover" />
+      <div class="p-5 flex items-start justify-between gap-4">
+        <div>
+          <h3 id="lightbox-title" class="font-serif text-2xl text-white"></h3>
+          <p id="lightbox-caption" class="text-sm text-pink-100/75 mt-1"></p>
+        </div>
+        <button onclick="document.getElementById('lightbox-modal').classList.add('hidden'); document.getElementById('lightbox-modal').classList.remove('flex');" class="px-3.5 py-1.5 rounded-full border border-blush/30 text-xs text-blush">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic Editor Modal -->
+  <div id="editor-modal" class="fixed inset-0 z-50 hidden bg-obsidian/85 backdrop-blur-md items-center justify-center p-4">
+    <div class="max-w-lg w-full glass-card rounded-3xl p-6 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="editor-title" class="font-serif text-2xl text-white">Sunting</h3>
+        <button onclick="closeEditorModal()" class="text-pink-100/60 hover:text-white text-lg">✕</button>
+      </div>
+      <form id="editor-form" class="space-y-4"></form>
+    </div>
+  </div>
+
+  <!-- Admin Login Modal (No password hint shown anywhere) -->
+  <div id="login-modal" class="fixed inset-0 z-50 hidden bg-obsidian/85 backdrop-blur-md items-center justify-center p-4">
+    <div class="max-w-sm w-full glass-card rounded-3xl p-6">
+      <h3 class="font-serif text-2xl text-white text-center">Akses Penyunting</h3>
+      <p class="text-xs text-pink-100/65 text-center mt-1">Masuk untuk mengubah isi halaman ini.</p>
+      <form id="login-form" class="mt-5 space-y-4">
+        <input id="login-password-input" type="password" required placeholder="Kata sandi"
+               class="w-full px-4 py-2.5 rounded-xl bg-obsidian/80 border border-blush/25 text-sm text-white focus:outline-none focus:border-blush" />
+        <p id="login-error" class="text-xs text-rose hidden">Kata sandi belum tepat.</p>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeLoginModal()" class="flex-1 py-2.5 rounded-xl border border-white/15 text-xs text-pink-100/75">Batal</button>
+          <button type="submit" class="flex-1 btn-pink py-2.5 rounded-xl text-xs font-medium">Masuk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'kiki_lidia_vault_v1';
+    const PASS_HASH = '72c9f15887535f4a534f8e56e57054f3041c1d1f21f5e7f48305b6d8877781c2';
+
+    function makePlaceholderPhoto(title, subtitle, c1, c2) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="650" viewBox="0 0 900 650">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${c1}"/>
+            <stop offset="55%" stop-color="#1b1022"/>
+            <stop offset="100%" stop-color="${c2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="900" height="650" fill="url(#g)"/>
+        <circle cx="720" cy="140" r="170" fill="#f4a7c0" opacity="0.12"/>
+        <circle cx="180" cy="540" r="210" fill="#e8b4a2" opacity="0.10"/>
+        <rect x="46" y="46" width="808" height="558" rx="28" fill="none" stroke="#f4a7c0" stroke-opacity="0.28"/>
+        <text x="450" y="305" text-anchor="middle" fill="#fff5f8" font-family="Georgia, serif" font-size="44" font-style="italic">${title}</text>
+        <text x="450" y="358" text-anchor="middle" fill="#f4a7c0" font-family="sans-serif" font-size="18" letter-spacing="4" opacity="0.85">${subtitle}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    const DEFAULT_DATA = {
+      startDate: '2024-02-14T20:00:00',
+      heroQuote: '“Di antara bising kota yang tak pernah tidur, namamu selalu menjadi jeda paling teduh yang ingin kupeluk lama.”',
+      photos: [
+        {
+          id: 'p1',
+          title: 'Senja di Ujung Jalan',
+          date: 'Maret 2025',
+          caption: 'Langit memerah jambu, dan langkah kita entah bagaimana selalu menemukan ritme yang sama.',
+          url: makePlaceholderPhoto('Senja di Ujung Jalan', 'KIKI &amp; LIDIA', '#381529', '#73294d')
+        },
+        {
+          id: 'p2',
+          title: 'Kopi Setelah Hujan',
+          date: 'Agustus 2025',
+          caption: 'Dua cangkir yang mulai dingin, namun cerita tentang hari esok justru makin hangat.',
+          url: makePlaceholderPhoto('Kopi Setelah Hujan', 'CATATAN RASA', '#241226', '#5e2c45')
+        },
+        {
+          id: 'p3',
+          title: 'Lampu Kota Pukul Sebelas',
+          date: 'Desember 2025',
+          caption: 'Tidak ada rencana besar—hanya tawa kecil yang membuat malam terasa terlalu singkat.',
+          url: makePlaceholderPhoto('Lampu Kota Pukul Sebelas', 'MALAM KITA', '#2d1324', '#85395c')
+        }
+      ],
+      songs: [
+        {
+          id: 's1',
+          title: 'Kota yang Tak Pernah Pulang',
+          artist: 'Pilihan Kiki &amp; Lidia',
+          note: 'Diputar saat perjalanan pulang ketika lampu jalan mulai menyala satu per satu.',
+          audioUrl: '',
+          freq: 261.63
+        },
+        {
+          id: 's2',
+          title: 'Di Bawah Langit Merah Muda',
+          artist: 'Senandung Lidia',
+          note: 'Lagu yang selalu bikin senyum muncul tanpa permisi.',
+          audioUrl: '',
+          freq: 329.63
+        },
+        {
+          id: 's3',
+          title: 'Ruang Tunggu Paling Nyaman',
+          artist: 'Catatan Kiki',
+          note: 'Pengingat bahwa sejauh apa pun hari berlari, rumah selalu punya namamu.',
+          audioUrl: '',
+          freq: 392.00
+        }
+      ],
+      letters: [
+        {
+          id: 'l1',
+          to: 'Untuk Lidia, dari Kiki',
+          date: 'Malam Ini',
+          preview: 'Tentang cara sederhana kamu membuat hari yang berat terasa mungkin dilewati.',
+          body: 'Lidia,
+
+Aku tidak pernah pandai merangkai janji yang terdengar terlalu megah, tapi aku tahu betul rasanya pulang ke arahmu. Di antara semua hal yang berubah, caramu menertawakan hal-hal kecil tetap jadi pemandangan favoritku.
+
+Terima kasih sudah menjadi rumah yang tidak berisik, namun selalu utuh.
+
+— Kiki',
+          opened: false
+        },
+        {
+          id: 'l2',
+          to: 'Untuk Kiki, dari Lidia',
+          date: 'Catatan Rahasia',
+          preview: 'Simpan surat ini saat kamu butuh jeda dari segala tergesa.',
+          body: 'Kiki,
+
+Kalau suatu hari dunia terasa terlalu kencang dan kamu lupa cara beristirahat, ingat ada satu tempat yang selalu menunggumu apa adanya.
+
+Kita pelan-pelan saja, asal tetap bergandengan.
+
+— Lidia',
+          opened: false
+        }
+      ],
+      timeline: [
+        { id: 't1', date: 'Awal Bertemu', title: 'Percakapan yang Melampaui Jam', desc: 'Bermula dari sapaan singkat, berakhir menjadi catatan panjang yang tak ingin ditutup.' },
+        { id: 't2', date: 'Hari Jadi', title: 'Resmi Menjadi Kita', desc: 'Dua arah yang sepakat untuk berjalan pada peta yang sama.' },
+        { id: 't3', date: 'Hari Ini', title: 'Masih Terus Menulis', desc: 'Setiap hari adalah halaman baru dengan tinta merah muda dan hangat.' }
+      ],
+      dreams: [
+        { id: 'd1', title: 'Menyaksikan Matahari Terbit di Tepi Laut', place: 'Pesisir Selatan', done: false },
+        { id: 'd2', title: 'Merekam Album Mini Versi Kita', place: 'Kamar &amp; Gitar', done: false },
+        { id: 'd3', title: 'Menulis Buku Foto Cetak Pertama', place: 'Meja Kerja Kita', done: true }
+      ],
+      capsules: [
+        { id: 'c1', title: 'Untuk Ulang Tahun Hubungan Berikutnya', unlockDate: '2027-02-14', message: 'Semoga tawa kita masih semudah hari pertama kita saling mengenal.' },
+        { id: 'c2', title: 'Pesan di Masa Depan', unlockDate: '2028-12-31', message: 'Apa pun kota tempat kita tinggal nanti, semoga meja makan kita selalu penuh cerita.' }
+      ]
+    };
+
+    let state = loadState();
+    let isAdmin = false;
+    let currentTrackIndex = 0;
+    let isPlaying = false;
+    let synthTimer = null;
+    let audioCtx = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        return { ...structuredClone(DEFAULT_DATA), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Floating hearts animation
+    function spawnHeart(x, y, size = 22) {
+      const layer = document.getElementById('heart-layer');
+      const el = document.createElement('div');
+      el.className = 'floating-heart text-blush';
+      const drift = (Math.random() * 110 - 55).toFixed(0) + 'px';
+      const rot = (Math.random() * 44 - 22).toFixed(0) + 'deg';
+      const dur = (2.2 + Math.random() * 1.8).toFixed(2) + 's';
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      el.style.setProperty('--drift', drift);
+      el.style.setProperty('--rot', rot);
+      el.style.setProperty('--dur', dur);
+      el.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 4200);
+    }
+
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('button, a, input, textarea, select, label')) return;
+      spawnHeart(e.clientX, e.clientY, 20 + Math.random() * 12);
+    });
+
+    document.getElementById('burst-heart-btn').addEventListener('click', () => {
+      for (let i = 0; i < 14; i++) {
+        setTimeout(() => {
+          spawnHeart(
+            Math.random() * window.innerWidth,
+            window.innerHeight * (0.55 + Math.random() * 0.35),
+            18 + Math.random() * 18
+          );
+        }, i * 90);
+      }
+    });
+
+    setInterval(() => {
+      if (document.hidden) return;
+      spawnHeart(Math.random() * window.innerWidth, window.innerHeight - 10, 14 + Math.random() * 10);
+    }, 2600);
+
+    // Counter
+    function updateCounter() {
+      const start = new Date(state.startDate).getTime();
+      const diff = Math.max(0, Date.now() - start);
+      const days = Math.floor(diff / 86400000);
+      const hours = Math.floor((diff % 86400000) / 3600000);
+      const minutes = Math.floor((diff % 3600000) / 60000);
+      const seconds = Math.floor((diff % 60000) / 1000);
+      document.getElementById('days-count').textContent = days;
+      document.getElementById('hours-count').textContent = String(hours).padStart(2, '0');
+      document.getElementById('minutes-count').textContent = String(minutes).padStart(2, '0');
+      document.getElementById('seconds-count').textContent = String(seconds).padStart(2, '0');
+    }
+    setInterval(updateCounter, 1000);
+
+    // Renderers
+    function renderAll() {
+      document.getElementById('hero-quote').textContent = state.heroQuote;
+      updateCounter();
+      renderPhotos();
+      renderPlaylist();
+      updatePlayerUI();
+      renderLetters();
+      renderTimeline();
+      renderDreams();
+      renderCapsules();
+    }
+
+    function renderPhotos() {
+      const grid = document.getElementById('photo-grid');
+      grid.innerHTML = state.photos.map((p, i) => `
+        <article class="glass-card rounded-3xl overflow-hidden group flex flex-col">
+          <div class="relative aspect-[4/3] overflow-hidden cursor-pointer" onclick="openLightbox(${i})">
+            <img src="${escapeHtml(p.url)}" alt="${escapeHtml(p.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian/85 via-transparent to-transparent"></div>
+            <span class="absolute bottom-3 left-4 text-[11px] uppercase tracking-[0.2em] text-blush">${escapeHtml(p.date || '')}</span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="font-serif text-2xl text-white">${escapeHtml(p.title)}</h3>
+              <p class="text-sm text-pink-100/75 mt-1.5 leading-relaxed">${escapeHtml(p.caption)}</p>
+            </div>
+            <div class="admin-only gap-2 mt-4 pt-3 border-t border-blush/15">
+              <button onclick="openPhotoModal(${i})" class="text-xs text-blush hover:underline">Sunting</button>
+              <button onclick="deleteItem('photos', ${i})" class="text-xs text-rose hover:underline">Hapus</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderPlaylist() {
+      const container = document.getElementById('playlist-container');
+      document.getElementById('playlist-count').textContent = `${state.songs.length} Lagu`;
+      container.innerHTML = state.songs.map((s, i) => {
+        const active = i === currentTrackIndex;
+        return `
+          <div class="py-3.5 px-3 rounded-2xl flex items-center justify-between gap-3 transition ${active ? 'bg-blush/12' : 'hover:bg-white/5'}">
+            <button onclick="selectTrack(${i}, true)" class="flex items-center gap-3.5 text-left flex-1 min-w-0">
+              <span class="w-8 h-8 rounded-full flex items-center justify-center text-xs ${active ? 'bg-rose text-white' : 'bg-plum text-blush border border-blush/25'}">
+                ${active && isPlaying ? '❚❚' : i + 1}
+              </span>
+              <div class="min-w-0">
+                <div class="font-serif text-lg text-white truncate">${escapeHtml(s.title)}</div>
+                <div class="text-xs text-pink-100/60 truncate">${escapeHtml(s.artist)}</div>
+              </div>
+            </button>
+            <div class="admin-only items-center gap-2 shrink-0">
+              <button onclick="openSongModal(${i})" class="text-xs text-blush hover:underline">Sunting</button>
+              <button onclick="deleteItem('songs', ${i})" class="text-xs text-rose hover:underline">Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updatePlayerUI() {
+      const song = state.songs[currentTrackIndex];
+      const disc = document.getElementById('vinyl-disc');
+      const playBtn = document.getElementById('play-track-btn');
+      if (!song) return;
+      document.getElementById('now-playing-title').textContent = song.title;
+      document.getElementById('now-playing-artist').textContent = song.artist;
+      document.getElementById('now-playing-note').textContent = song.note ? `“${song.note}”` : '';
+      playBtn.textContent = isPlaying ? '❚❚' : '▶';
+      disc.classList.toggle('vinyl-paused', !isPlaying);
+    }
+
+    function stopSynth() {
+      if (synthTimer) {
+        clearInterval(synthTimer);
+        synthTimer = null;
+      }
+    }
+
+    function startSynth(baseFreq = 261.63) {
+      stopSynth();
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const ratios = [1, 1.25, 1.5, 1.875, 1.5, 1.25];
+        let step = 0;
+        const playNote = () => {
+          if (!isPlaying) return;
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(baseFreq * ratios[step % ratios.length], now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.035, now + 0.25);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.1);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 2.2);
+          step++;
+        };
+        playNote();
+        synthTimer = setInterval(playNote, 1800);
+      } catch {}
+    }
+
+    const audioEl = document.getElementById('audio-element');
+
+    function selectTrack(index, autoplay = false) {
+      if (!state.songs.length) return;
+      currentTrackIndex = (index + state.songs.length) % state.songs.length;
+      const song = state.songs[currentTrackIndex];
+      stopSynth();
+      audioEl.pause();
+      if (song.audioUrl) {
+        audioEl.src = song.audioUrl;
+        if (autoplay) {
+          audioEl.play().then(() => { isPlaying = true; renderPlaylist(); updatePlayerUI(); }).catch(() => {});
+        }
+      } else {
+        audioEl.removeAttribute('src');
+        if (autoplay) {
+          isPlaying = true;
+          startSynth(Number(song.freq) || 261.63);
+        } else {
+          isPlaying = false;
+        }
+      }
+      renderPlaylist();
+      updatePlayerUI();
+    }
+
+    document.getElementById('play-track-btn').addEventListener('click', () => {
+      const song = state.songs[currentTrackIndex];
+      if (!song) return;
+      if (isPlaying) {
+        isPlaying = false;
+        audioEl.pause();
+        stopSynth();
+      } else {
+        isPlaying = true;
+        if (song.audioUrl) {
+          audioEl.src = song.audioUrl;
+          audioEl.play().catch(() => {});
+        } else {
+          startSynth(Number(song.freq) || 261.63);
+        }
+      }
+      renderPlaylist();
+      updatePlayerUI();
+    });
+
+    document.getElementById('prev-track-btn').addEventListener('click', () => selectTrack(currentTrackIndex - 1, isPlaying));
+    document.getElementById('next-track-btn').addEventListener('click', () => selectTrack(currentTrackIndex + 1, isPlaying));
+
+    audioEl.addEventListener('timeupdate', () => {
+      if (!audioEl.duration) return;
+      document.getElementById('audio-progress').value = (audioEl.currentTime / audioEl.duration) * 100;
+      const m = Math.floor(audioEl.currentTime / 60);
+      const s = Math.floor(audioEl.currentTime % 60);
+      document.getElementById('audio-current').textContent = `${m}:${String(s).padStart(2, '0')}`;
+    });
+
+    document.getElementById('audio-progress').addEventListener('input', (e) => {
+      if (!audioEl.duration) return;
+      audioEl.currentTime = (e.target.value / 100) * audioEl.duration;
+    });
+
+    function renderLetters() {
+      const container = document.getElementById('letters-container');
+      container.innerHTML = state.letters.map((l, i) => `
+        <article class="glass-card rounded-3xl p-6 sm:p-7 relative overflow-hidden">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-[11px] uppercase tracking-[0.22em] text-blush/80">${escapeHtml(l.date || '')}</p>
+              <h3 class="font-serif text-2xl sm:text-3xl text-white mt-1">${escapeHtml(l.to)}</h3>
+            </div>
+            <button onclick="toggleLetter(${i})" class="wax-seal w-11 h-11 rounded-full text-white text-xs font-serif italic shrink-0 flex items-center justify-center hover:scale-105 transition" title="Buka / Tutup Surat">
+              ${l.opened ? '♥' : 'KL'}
+            </button>
+          </div>
+          <p class="font-serif italic text-lg text-pink-100/75 mt-3">${escapeHtml(l.preview)}</p>
+          <div class="${l.opened ? 'mt-5 pt-5 border-t border-blush/15 block' : 'hidden'} text-sm sm:text-base text-pink-50/90 leading-relaxed whitespace-pre-line font-serif text-lg">
+            ${escapeHtml(l.body)}
+          </div>
+          <div class="admin-only gap-3 mt-4 pt-3 border-t border-blush/10">
+            <button onclick="openLetterModal(${i})" class="text-xs text-blush hover:underline">Sunting</button>
+            <button onclick="deleteItem('letters', ${i})" class="text-xs text-rose hover:underline">Hapus</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function toggleLetter(i) {
+      state.letters[i].opened = !state.letters[i].opened;
+      saveState();
+      renderLetters();
+    }
+
+    function renderTimeline() {
+      const container = document.getElementById('timeline-container');
+      container.innerHTML = state.timeline.map((t, i) => `
+        <div class="glass-card rounded-2xl p-5 relative">
+          <span class="w-3 h-3 rounded-full bg-blush absolute -left-[31px] sm:-left-[39px] top-6 ring-4 ring-obsidian"></span>
+          <div class="text-[11px] uppercase tracking-[0.22em] text-rosegold">${escapeHtml(t.date)}</div>
+          <h3 class="font-serif text-2xl text-white mt-1">${escapeHtml(t.title)}</h3>
+          <p class="text-sm text-pink-100/75 mt-1.5 leading-relaxed">${escapeHtml(t.desc)}</p>
+          <div class="admin-only gap-3 mt-3 pt-2 border-t border-blush/10">
+            <button onclick="openTimelineModal(${i})" class="text-xs text-blush hover:underline">Sunting</button>
+            <button onclick="deleteItem('timeline', ${i})" class="text-xs text-rose hover:underline">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderDreams() {
+      const container = document.getElementById('dreams-container');
+      container.innerHTML = state.dreams.map((d, i) => `
+        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+          <div class="flex items-start gap-3">
+            <button onclick="toggleDream(${i})" class="w-6 h-6 rounded-full border ${d.done ? 'bg-rose border-rose text-white' : 'border-blush/40 text-transparent'} flex items-center justify-center text-xs shrink-0 mt-0.5 transition">✓</button>
+            <div>
+              <h3 class="font-serif text-xl ${d.done ? 'line-through text-pink-100/50' : 'text-white'}">${escapeHtml(d.title)}</h3>
+              <p class="text-xs text-blush/80 mt-1">${escapeHtml(d.place || '')}</p>
+            </div>
+          </div>
+          <div class="admin-only gap-3 mt-4 pt-2 border-t border-blush/10">
+            <button onclick="openDreamModal(${i})" class="text-xs text-blush hover:underline">Sunting</button>
+            <button onclick="deleteItem('dreams', ${i})" class="text-xs text-rose hover:underline">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleDream(i) {
+      state.dreams[i].done = !state.dreams[i].done;
+      saveState();
+      renderDreams();
+    }
+
+    function renderCapsules() {
+      const container = document.getElementById('capsules-container');
+      const today = new Date().toISOString().slice(0, 10);
+      container.innerHTML = state.capsules.map((c, i) => {
+        const unlocked = isAdmin || today >= c.unlockDate;
+        return `
+          <div class="glass-card rounded-3xl p-6">
+            <div class="flex items-center justify-between text-xs text-rosegold uppercase tracking-[0.2em]">
+              <span>Terbuka: ${escapeHtml(c.unlockDate)}</span>
+              <span>${unlocked ? 'Terbuka' : 'Terkunci'}</span>
+            </div>
+            <h3 class="font-serif text-2xl text-white mt-2">${escapeHtml(c.title)}</h3>
+            <p class="mt-3 text-sm ${unlocked ? 'text-pink-100/85' : 'text-pink-100/45 italic'} leading-relaxed">
+              ${unlocked ? escapeHtml(c.message) : 'Pesan ini masih beristirahat hingga tanggalnya tiba.'}
+            </p>
+            <div class="admin-only gap-3 mt-4 pt-3 border-t border-blush/10">
+              <button onclick="openCapsuleModal(${i})" class="text-xs text-blush hover:underline">Sunting</button>
+              <button onclick="deleteItem('capsules', ${i})" class="text-xs text-rose hover:underline">Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openLightbox(index) {
+      const p = state.photos[index];
+      document.getElementById('lightbox-img').src = p.url;
+      document.getElementById('lightbox-title').textContent = p.title;
+      document.getElementById('lightbox-caption').textContent = p.caption;
+      const m = document.getElementById('lightbox-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeLightbox(e) {
+      if (e.target.id === 'lightbox-modal') {
+        e.currentTarget.classList.add('hidden');
+        e.currentTarget.classList.remove('flex');
+      }
+    }
+
+    function deleteItem(collection, index) {
+      if (!isAdmin) return;
+      state[collection].splice(index, 1);
+      saveState();
+      renderAll();
+    }
+
+    // Editor Modal
+    const editorModal = document.getElementById('editor-modal');
+    const editorForm = document.getElementById('editor-form');
+
+    function openEditor(title, fields, onSubmit) {
+      document.getElementById('editor-title').textContent = title;
+      editorForm.innerHTML = fields.map(f => `
+        <div>
+          <label class="block text-xs uppercase tracking-[0.18em] text-blush/80 mb-1.5">${f.label}</label>
+          ${f.type === 'textarea'
+            ? `<textarea name="${f.name}" rows="${f.rows || 4}" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian/80 border border-blush/25 text-sm text-white focus:outline-none focus:border-blush">${escapeHtml(f.value || '')}</textarea>`
+            : `<input name="${f.name}" type="${f.type || 'text'}" value="${escapeHtml(f.value || '')}" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian/80 border border-blush/25 text-sm text-white focus:outline-none focus:border-blush" />`
+          }
+        </div>
+      `).join('') + `
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditorModal()" class="px-4 py-2 rounded-xl border border-white/15 text-xs text-pink-100/75">Batal</button>
+          <button type="submit" class="btn-pink px-5 py-2 rounded-xl text-xs font-medium">Simpan</button>
+        </div>
+      `;
+      editorForm.onsubmit = (e) => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(editorForm).entries());
+        onSubmit(data);
+        saveState();
+        renderAll();
+        closeEditorModal();
+      };
+      editorModal.classList.remove('hidden');
+      editorModal.classList.add('flex');
+    }
+
+    function closeEditorModal() {
+      editorModal.classList.add('hidden');
+      editorModal.classList.remove('flex');
+    }
+
+    function openEditHeroModal() {
+      openEditor('Sunting Kutipan &amp; Tanggal', [
+        { name: 'heroQuote', label: 'Kutipan Pembuka', type: 'textarea', rows: 3, value: state.heroQuote },
+        { name: 'startDate', label: 'Tanggal Mulai (YYYY-MM-DDTHH:MM)', value: state.startDate.slice(0, 16) }
+      ], (d) => {
+        state.heroQuote = d.heroQuote;
+        state.startDate = d.startDate;
+      });
+    }
+
+    function openPhotoModal(index = null) {
+      const item = index !== null ? state.photos[index] : {};
+      openEditor(index !== null ? 'Sunting Foto' : 'Tambah Foto', [
+        { name: 'title', label: 'Judul', value: item.title },
+        { name: 'date', label: 'Waktu', value: item.date },
+        { name: 'url', label: 'Tautan Gambar (URL / Data URI)', value: item.url },
+        { name: 'caption', label: 'Catatan', type: 'textarea', rows: 3, value: item.caption }
+      ], (d) => {
+        const entry = { id: item.id || 'p_' + Date.now(), ...d };
+        if (index !== null) state.photos[index] = entry;
+        else state.photos.unshift(entry);
+      });
+    }
+
+    function openSongModal(index = null) {
+      const item = index !== null ? state.songs[index] : {};
+      openEditor(index !== null ? 'Sunting Lagu' : 'Tambah Lagu', [
+        { name: 'title', label: 'Judul Lagu', value: item.title },
+        { name: 'artist', label: 'Penyanyi / Catatan', value: item.artist },
+        { name: 'audioUrl', label: 'Tautan Audio MP3 (Opsional)', value: item.audioUrl },
+        { name: 'freq', label: 'Nada Ambient (Hz, opsional)', type: 'number', value: item.freq || 293.66 },
+        { name: 'note', label: 'Makna untuk Kiki &amp; Lidia', type: 'textarea', rows: 2, value: item.note }
+      ], (d) => {
+        const entry = { id: item.id || 's_' + Date.now(), ...d };
+        if (index !== null) state.songs[index] = entry;
+        else state.songs.push(entry);
+      });
+    }
+
+    function openLetterModal(index = null) {
+      const item = index !== null ? state.letters[index] : {};
+      openEditor(index !== null ? 'Sunting Surat' : 'Tulis Surat Cinta', [
+        { name: 'to', label: 'Tujuan', value: item.to },
+        { name: 'date', label: 'Tanggal', value: item.date || 'Malam Ini' },
+        { name: 'preview', label: 'Ringkasan', value: item.preview },
+        { name: 'body', label: 'Isi Surat', type: 'textarea', rows: 6, value: item.body }
+      ], (d) => {
+        const entry = { id: item.id || 'l_' + Date.now(), opened: true, ...d };
+        if (index !== null) state.letters[index] = entry;
+        else state.letters.unshift(entry);
+      });
+    }
+
+    function openTimelineModal(index = null) {
+      const item = index !== null ? state.timeline[index] : {};
+      openEditor(index !== null ? 'Sunting Momen' : 'Tambah Momen', [
+        { name: 'date', label: 'Waktu', value: item.date },
+        { name: 'title', label: 'Judul', value: item.title },
+        { name: 'desc', label: 'Cerita', type: 'textarea', rows: 3, value: item.desc }
+      ], (d) => {
+        const entry = { id: item.id || 't_' + Date.now(), ...d };
+        if (index !== null) state.timeline[index] = entry;
+        else state.timeline.push(entry);
+      });
+    }
+
+    function openDreamModal(index = null) {
+      const item = index !== null ? state.dreams[index] : {};
+      openEditor(index !== null ? 'Sunting Impian' : 'Tambah Impian', [
+        { name: 'title', label: 'Impian', value: item.title },
+        { name: 'place', label: 'Lokasi / Nuansa', value: item.place }
+      ], (d) => {
+        const entry = { id: item.id || 'd_' + Date.now(), done: item.done || false, ...d };
+        if (index !== null) state.dreams[index] = entry;
+        else state.dreams.push(entry);
+      });
+    }
+
+    function openCapsuleModal(index = null) {
+      const item = index !== null ? state.capsules[index] : {};
+      openEditor(index !== null ? 'Sunting Kapsul' : 'Simpan Kapsul Waktu', [
+        { name: 'title', label: 'Judul', value: item.title },
+        { name: 'unlockDate', label: 'Tanggal Terbuka', type: 'date', value: item.unlockDate },
+        { name: 'message', label: 'Pesan', type: 'textarea', rows: 4, value: item.message }
+      ], (d) => {
+        const entry = { id: item.id || 'c_' + Date.now(), ...d };
+        if (index !== null) state.capsules[index] = entry;
+        else state.capsules.push(entry);
+      });
+    }
+
+    // Admin Auth
+    const loginModal = document.getElementById('login-modal');
+    const adminBtn = document.getElementById('admin-toggle-btn');
+
+    function setAdminState(active) {
+      isAdmin = active;
+      document.body.classList.toggle('is-admin', active);
+      document.getElementById('admin-btn-label').textContent = active ? 'Keluar' : 'Masuk';
+      renderAll();
+    }
+
+    adminBtn.addEventListener('click', () => {
+      if (isAdmin) {
+        setAdminState(false);
+        return;
+      }
+      document.getElementById('login-error').classList.add('hidden');
+      document.getElementById('login-password-input').value = '';
+      loginModal.classList.remove('hidden');
+      loginModal.classList.add('flex');
+      document.getElementById('login-password-input').focus();
+    });
+
+    function closeLoginModal() {
+      loginModal.classList.add('hidden');
+      loginModal.classList.remove('flex');
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pw = document.getElementById('login-password-input').value;
+      const hash = await sha256Hex(pw);
+      if (hash === PASS_HASH) {
+        closeLoginModal();
+        setAdminState(true);
+      } else {
+        document.getElementById('login-error').classList.remove('hidden');
+      }
+    });
+
+    // Export / Import / Reset
+    document.getElementById('export-data-btn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'kiki-lidia-data.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('import-data-input').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        state = { ...structuredClone(DEFAULT_DATA), ...parsed };
+        saveState();
+        renderAll();
+      } catch {}
+    });
+
+    document.getElementById('reset-data-btn').addEventListener('click', () => {
+      state = structuredClone(DEFAULT_DATA);
+      saveState();
+      renderAll();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
